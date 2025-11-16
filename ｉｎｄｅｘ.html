@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>청소년 카페인 케어</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #064e3b;
+      background: #ecfdf5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #bbf7d0 0, #ecfdf5 45%, #f0fdf4 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 16px 80px;
+      width: 100%;
+    }
+    header {
+      margin-top: 4px;
+      margin-bottom: 10px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:flex-start;
+      gap:16px;
+    }
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #22c55e;
+      color: #f0fdf4;
+      font-weight: 700;
+      font-size: 1.2rem;
+      box-shadow: 0 10px 20px rgba(22,163,74,0.35);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      color:#064e3b;
+    }
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: #047857;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.96);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 20px rgba(22,101,52,0.05);
+      margin-bottom: 12px;
+      border:1px solid #bbf7d0;
+    }
+    .panel-title {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      margin-bottom:6px;
+    }
+    .panel-title-left {
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .panel-title-left span:first-child {
+      font-size:0.95rem;
+      font-weight:600;
+      color:#065f46;
+    }
+    .panel-title-left span:last-child {
+      font-size:0.78rem;
+      color:#047857;
+    }
+
+    .small { font-size:0.8rem; color:#065f46; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row > div { flex:1; min-width:140px; }
+
+    label { font-size:0.88rem; display:block; margin:6px 0 3px; color:#065f46; }
+    input, select, textarea {
+      width:100%;
+      padding:6px 8px;
+      border-radius:8px;
+      border:1px solid #a7f3d0;
+      font-size:0.9rem;
+      font-family:inherit;
+      box-sizing:border-box;
+      background:#f0fdf4;
+      color:#064e3b;
+    }
+    textarea { resize:vertical; min-height:60px; }
+    input[type="file"] { padding:3px 0; }
+    input:focus, select:focus, textarea:focus {
+      outline:none;
+      border-color:#22c55e;
+      box-shadow:0 0 0 1px rgba(34,197,94,0.4);
+      background:#ecfdf5;
+    }
+
+    .btn {
+      padding:8px 12px;
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      font-size:0.88rem;
+      font-weight:600;
+    }
+    .btn-primary {
+      background:#16a34a;
+      color:#f0fdf4;
+    }
+    .btn-outline {
+      background:#ecfdf5;
+      color:#15803d;
+      border:1px solid #22c55e;
+    }
+    .btn-ghost {
+      background:transparent;
+      color:#15803d;
+      border:1px dashed #6ee7b7;
+    }
+    .btn:active { transform:translateY(1px) scale(0.98); }
+
+    .top-layout { display:flex; flex-wrap:wrap; gap:12px; }
+    .top-left { flex:0 0 260px; min-width:220px; }
+    .top-right { flex:1; min-width:260px; }
+
+    /* ===== 홈 화면: 컵 중앙 정렬 + 체중 상자 ===== */
+    #view-home {
+      margin-top: 10px;
+      display:block;
+    }
+    .home-top-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      margin: 40px auto 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .cup-center-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+    .weight-info-box {
+      position: absolute;
+      right: 0;
+      top: -10px;
+      width: 240px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      line-height: 1.38;
+      color: #065f46;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    @media (max-width: 600px) {
+      .home-top-wrapper {
+        flex-direction: column;
+      }
+      .weight-info-box {
+        position: static;
+        width: 100%;
+        margin-top: 16px;
+      }
+    }
+
+    /* 컵 게이지 */
+    .cup-shell {
+      display:flex;
+      justify-content:center;
+      margin:6px 0 4px;
+      transition:background 0.5s ease;
+      cursor:pointer;
+    }
+    .cup-body {
+      position:relative;
+      width:150px;
+      height:200px;
+      clip-path: polygon(5% 4%, 95% 4%, 82% 100%, 18% 100%);
+      border-radius:22px 22px 30px 30px;
+      border:3px solid rgba(0,0,0,0.45);
+      background:rgba(255,255,255,0.98);
+      overflow:hidden;
+      box-shadow:0 10px 18px rgba(21,128,61,0.18);
+    }
+    .cup-fill {
+      position:absolute;
+      left:0;
+      bottom:0;
+      width:100%;
+      height:0%;
+      background:linear-gradient(to top,#78350f,#d97757);
+      transition:height 0.6s ease;
+    }
+    .cup-text {
+      position:absolute;
+      top:60%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      font-size:1rem;
+      font-weight:600;
+      color:#052e16;
+      text-shadow:0 1px 2px rgba(255,255,255,0.9);
+      white-space:nowrap;
+    }
+    .cup-mark {
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:66.666%;
+      height:2px;
+      background:repeating-linear-gradient(
+        to right,
+        rgba(22,163,74,0.9) 0px,
+        rgba(22,163,74,0.9) 6px,
+        transparent 6px,
+        transparent 10px
+      );
+      pointer-events:none;
+    }
+    /* 눈금선 왼쪽 말풍선 */
+    .cup-mark-label {
+      position:absolute;
+      right:100%;
+      bottom:calc(66.666% - 2px);
+      margin-right:10px;
+      font-size:0.72rem;
+      color:#065f46;
+      padding:4px 8px;
+      border-radius:10px;
+      background:rgba(236,253,245,0.98);
+      box-shadow:0 0 0 1px rgba(16,185,129,0.45);
+      white-space:nowrap;
+    }
+    .cup-mark-label::after {
+      content:"";
+      position:absolute;
+      left:100%;
+      top:50%;
+      transform:translateY(-50%);
+      border-width:6px;
+      border-style:solid;
+      border-color:transparent transparent transparent rgba(236,253,245,0.98);
+    }
+
+    .cup-shell.alert {
+      background:radial-gradient(circle at center,rgba(248,113,113,0.28) 0, transparent 70%);
+    }
+    .cup-body.shake {
+      animation:cupShake 0.4s ease-in-out infinite;
+    }
+    @keyframes cupShake {
+      0% { transform:translateX(0) rotate(0); }
+      20% { transform:translateX(-2px) rotate(-2deg); }
+      40% { transform:translateX(2px) rotate(2deg); }
+      60% { transform:translateX(-1.5px) rotate(-1.5deg); }
+      80% { transform:translateX(1.5px) rotate(1.5deg); }
+      100% { transform:translateX(0) rotate(0); }
+    }
+
+    .stat-row {
+      display:flex;
+      justify-content:space-between;
+      font-size:0.9rem;
+      margin:2px 0;
+    }
+
+    .stats-layout { display:flex; flex-wrap:wrap; gap:10px; }
+    .stats-chart-wrap { flex:1.6; min-width:260px; height:230px; }
+    .stats-cal-wrap { flex:1; min-width:220px; }
+    .calendar-grid {
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:2px;
+      margin-top:4px;
+      font-size:0.78rem;
+    }
+    .calendar-day-header {
+      text-align:center;
+      font-weight:600;
+      padding:2px 0;
+      color:#047857;
+    }
+    .calendar-day {
+      height:22px;
+      border-radius:6px;
+      text-align:center;
+      line-height:22px;
+      background:#e5f7ef;
+      color:#064e3b;
+    }
+    .calendar-day.has-intake { font-weight:600; }
+    .calendar-legend { margin-top:4px; font-size:0.75rem; color:#047857; }
+
+    .effect-icon-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin:6px 0;
+    }
+    .effect-chip {
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:5px 8px;
+      border-radius:999px;
+      border:1px solid #a7f3d0;
+      font-size:0.8rem;
+      background:#ecfdf5;
+      cursor:pointer;
+      color:#065f46;
+    }
+    .effect-chip span:first-child { font-size:1.1rem; }
+    .effect-chip.active {
+      background:#fee2e2;
+      border-color:#f97316;
+      color:#b45309;
+    }
+    .effect-tips {
+      font-size:0.8rem;
+      background:#fefce8;
+      border-radius:8px;
+      padding:6px 8px;
+      margin-top:4px;
+      border:1px solid #facc15;
+      color:#854d0e;
+    }
+    .effect-list-item {
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+      padding:4px 0;
+      border-bottom:1px dashed #d1fae5;
+      font-size:0.8rem;
+      color:#065f46;
+    }
+
+    .banner-cards {
+      display:flex;
+      flex-wrap:nowrap;
+      gap:12px;
+      margin-top:8px;
+    }
+    .banner-card {
+      flex:1.3;
+      min-width:260px;
+      border-radius:12px;
+      border:1px solid #6ee7b7;
+      padding:8px;
+      font-size:0.8rem;
+      background:#ecfdf5;
+    }
+    .banner-card-title {
+      font-size:0.85rem;
+      font-weight:600;
+      color:#047857;
+      margin-bottom:4px;
+    }
+
+    .bottom-nav {
+      position:fixed;
+      left:0; right:0; bottom:0;
+      padding:8px 12px 14px;
+      background:rgba(240,253,250,0.96);
+      backdrop-filter:blur(18px);
+      border-top:1px solid rgba(110,231,183,0.9);
+      display:flex;
+      justify-content:center;
+      z-index: 10;
+    }
+    .bottom-nav-inner {
+      max-width:1100px;
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .nav-pill {
+      flex:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      border-radius:999px;
+      padding:7px 10px;
+      font-size:0.85rem;
+      border:none;
+      background:#166534;
+      color:#ecfdf5;
+      cursor:pointer;
+    }
+    .nav-dot {
+      width:7px; height:7px;
+      border-radius:999px;
+      background:#22c55e;
+      box-shadow:0 0 0 6px rgba(34,197,94,0.25);
+    }
+    @media (max-width: 720px) {
+      .stats-layout { flex-direction:column; }
+      .top-layout { flex-direction:column; }
+      .banner-cards { flex-direction:column; }
+    }
+
+    /* 화면 뷰 토글 */
+    #view-intake { margin-top:4px; display:none; }
+    #view-extra { margin-top:4px; display:none; }
+
+    /* 드래그 힌트 */
+    .drag-hint {
+      margin-top:10px;
+      text-align:center;
+      font-size:0.8rem;
+      color:#047857;
+      cursor: pointer;
+    }
+    .drag-handle {
+      width:60px;
+      height:4px;
+      border-radius:999px;
+      margin:4px auto 2px;
+      background:rgba(22,163,74,0.5);
+    }
+
+    /* 플로팅 버튼 & 오버레이 */
+    #fab-menu-button {
+      position: fixed;
+      bottom: 85px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #22c55e;
+      color: white;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(34,197,94,0.35);
+      cursor: pointer;
+      z-index: 999;
+      transition: transform 0.2s ease;
+    }
+    #fab-menu-button:active {
+      transform: scale(0.9);
+    }
+    #fab-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 998;
+    }
+    #fab-menu {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      width: 220px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #fab-menu button {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 10px;
+      color: #065f46;
+      cursor: pointer;
+    }
+    #fab-menu button:active {
+      background: #d1fae5;
+    }
+
+    /* 텍스트 가독성 공통 */
+    .responsive-text-block {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      line-height: 1.45;
+      font-size: 0.9rem;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      color: #065f46;
+      text-align:center;
+    }
+    @media (min-width: 600px) {
+      .responsive-text-block {
+        max-width: 540px;
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+    }
+    @media (min-width: 900px) {
+      .responsive-text-block {
+        max-width: 620px;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo-row">
+      <div class="logo-circle">C</div>
+      <div>
+        <h1>청소년 카페인 케어</h1>
+        <p>홈(컵) · 섭취 기록 · 추가 기능(통합+세부 화면)을 분리해서 사용해요.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 1. 홈 화면 ===== -->
+  <div id="view-home">
+    <section class="panel" style="background:transparent; box-shadow:none; border:none; padding:0;">
+      <div class="home-top-wrapper">
+        <!-- 가운데 컵 -->
+        <div class="cup-center-box">
+          <div class="cup-shell" id="cup-gauge" onclick="openIntake()">
+            <div class="cup-body">
+              <div class="cup-fill" id="cup-fill"></div>
+              <div class="cup-mark"></div>
+              <div class="cup-mark-label" id="cup-mark-label">일일 권장 섭취량</div>
+              <div class="cup-text" id="cup-text">0 mg</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽 상단 체중 입력 -->
+        <div class="weight-info-box">
+          <label for="weight-kg">체중 (선택 입력)</label>
+          <input
+            type="number"
+            id="weight-kg"
+            min="30"
+            max="120"
+            placeholder="예: 60"
+          />
+          <div class="small" style="margin-top:4px;">
+            * 체중을 입력하면 권장 섭취량 눈금이 자동 계산됩니다.<br>
+            (kg당 2.5 mg 기준)
+          </div>
+        </div>
+      </div>
+
+      <div class="drag-hint responsive-text-block" onclick="showExtraCombined()">
+        <div class="drag-handle"></div>
+        화면을 <b>위로 끌어올리거나 이 영역을 터치하면</b><br>
+        통계 · 혈중 농도 · 부작용 · 정보/배너 등<br>
+        <b>추가 기능 통합 화면</b>이 나타납니다.
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 2. 카페인 섭취 기록 화면 ===== -->
+  <div id="view-intake">
+    <button type="button" class="btn btn-outline" onclick="goHome()" style="margin-bottom:8px;">
+      ⬅ 기본 화면으로
+    </button>
+
+    <section class="panel">
+      <div class="panel-title">
+        <div class="panel-title-left">
+          <span>카페인 섭취 기록</span>
+          <span class="small">사진/제품명 자동 추정 + 오늘 요약</span>
+        </div>
+      </div>
+      <div class="top-layout">
+        <div class="top-right">
+          <form id="intake-form">
+            <label>제품 사진 첨부 (선택)</label>
+            <input type="file" id="photo-input" accept="image/*" />
+            <div class="small" id="photo-hint">
+              * 파일명에 <b>coffee</b>, <b>energy</b>, <b>tea</b>, <b>cola</b>, <b>choco</b>, <b>snack</b> 등이 들어가면
+              카페인 음료·식품의 양을 대략 추정합니다.
+            </div>
+
+            <div class="row">
+              <div>
+                <label>제품/음식 이름</label>
+                <div class="row" style="align-items:flex-end;">
+                  <div style="flex:2; min-width:160px;">
+                    <input type="text" id="product-name" placeholder="예: 아메리카노, 에너지드링크, 초콜릿 쿠키" />
+                  </div>
+                  <div style="flex:1; min-width:110px;">
+                    <button type="button" class="btn btn-ghost" id="guess-from-name-btn">제품명 기반 자동 추정</button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label>카페인 양 (mg)</label>
+                <input type="number" id="caffeine-mg" min="0" step="1" placeholder="예: 80" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>섭취량 메모</label>
+                <input type="text" id="amount-note" placeholder="예: 1캔, 톨 사이즈 1잔, 쿠키 2개" />
+              </div>
+              <div>
+                <label>섭취 시각</label>
+                <input type="datetime-local" id="intake-time" required />
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>식전/식후/공복</label>
+                <select id="meal-timing">
+                  <option value="BEFORE">식전</option>
+                  <option value="AFTER">식후</option>
+                  <option value="EMPTY">공복</option>
+                </select>
+              </div>
+              <div>
+                <label>구분</label>
+                <select id="category">
+                  <option value="drink">카페인 음료</option>
+                  <option value="food">카페인 식품(디저트/간식 등)</option>
+                  <option value="medicine">약/건강보조식품</option>
+                  <option value="other">기타</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn btn-outline" id="now-btn">현재 시간으로</button>
+              <button type="submit" class="btn btn-primary" id="submit-intake-btn">기록 저장</button>
+              <button type="button" class="btn btn-ghost" id="edit-mode-btn">기록 수정</button>
+            </div>
+
+            <div id="edit-tools" style="margin-top:6px; display:none;">
+              <div class="small" style="margin-bottom:2px;">수정할 기록을 선택한 뒤 ‘선택 불러오기’를 누르세요.</div>
+              <div class="row" style="align-items:flex-end;">
+                <div>
+                  <select id="edit-intake-select"></select>
+                </div>
+                <div style="flex:0 0 130px; min-width:115px;">
+                  <button type="button" class="btn btn-outline" id="load-intake-btn">선택 불러오기</button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div style="margin-top:8px;">
+            <h3 style="margin:0 0 4px; font-size:0.95rem; color:#065f46;">오늘 섭취 요약</h3>
+            <div id="today-summary">
+              <div class="stat-row"><span>오늘 총 섭취량</span><span><b>0 mg</b></span></div>
+              <div class="stat-row"><span>기록된 섭취 횟수</span><span>0회</span></div>
+            </div>
+            <div class="small" style="margin-top:4px;">
+              * 이 시스템은 기록과 추세 확인용입니다. 건강 문제는 보호자·전문의와 상의하세요.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 3. 추가 기능: 통합 + 세부 모드 ===== -->
+  <div id="view-extra">
+    <div style="display:flex; gap:8px; margin-bottom:8px;">
+      <button type="button" class="btn btn-outline" onclick="goHome()">
+        ⬅ 기본 화면으로
+      </button>
+      <button type="button" class="btn btn-ghost" id="extra-back-btn" onclick="setExtraMode(null)" style="display:none;">
+        전체 보기
+      </button>
+    </div>
+
+    <!-- 3-1 통계 -->
+    <section class="panel" id="extra-section-stats">
+      <div class="panel-title">
+        <div class="panel-title-left">
+          <span>통계 · 또래 평균 · 월 캘린더</span>
+          <span class="small">기간별 막대그래프 + 유사 체중/동일 나이 실선 비교</span>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="openStatsDetail()">전체 화면</button>
+      </div>
+      <div class="row">
+        <div class="row" style="flex:1; align-items:flex-end;">
+          <div style="flex:1; min-width:140px;">
+            <label>기간 선택</label>
+            <select id="period-select">
+              <option value="day">오늘 (시간대별)</option>
+              <option value="week">최근 7일 (일별)</option>
+              <option value="month">이번 달 (일별)</option>
+              <option value="year">올해 (월별)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-layout" style="margin-top:6px;">
+        <div class="stats-chart-wrap">
+          <canvas id="stats-chart"></canvas>
+        </div>
+        <div class="stats-cal-wrap">
+          <div class="small"><b>월간 캘린더</b> (이번 달, 일별 섭취량 강도)</div>
+          <div id="month-calendar" class="small"></div>
+        </div>
+      </div>
+      <div id="stats-text" class="small" style="margin-top:6px;"></div>
+    </section>
+
+    <!-- 3-2 혈중 카페인 -->
+    <section class="panel" id="extra-section-blood">
+      <div class="panel-title">
+        <div class="panel-title-left">
+          <span>혈중 카페인 농도 · 수면 시간</span>
+          <span class="small">반감기 모델 + 확대/축소 + 수면 시간 추천</span>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="openBloodDetail()">전체 화면</button>
+      </div>
+      <div class="row">
+        <div>
+          <label>평소 취침 시간</label>
+          <input type="time" id="sleep-time" />
+          <div class="small">* 취침 시간을 바꾸면, 해당 시점의 잔여 카페인과 수면 영향 안내가 표시됩니다.</div>
+        </div>
+        <div>
+          <label>그래프 보기 범위</label>
+          <select id="caffeine-range">
+            <option value="morning">아침 (6~12시)</option>
+            <option value="school">등교~하교 시간 (6~18시)</option>
+            <option value="evening">저녁/밤 (18~24시)</option>
+            <option value="full" selected>하루 전체 (0~24시)</option>
+          </select>
+          <div class="small">* 범위를 바꾸면 그래프를 확대·축소해서 추이를 자세히 볼 수 있어요.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px; height:230px;">
+        <canvas id="caffeine-chart"></canvas>
+      </div>
+      <div id="sleep-info" style="margin-top:8px; font-size:0.9rem;"></div>
+    </section>
+
+    <!-- 3-3 부작용 -->
+    <section class="panel" id="extra-section-effects">
+      <div class="panel-title">
+        <div class="panel-title-left">
+          <span>부작용 기록 · 대처법 · 후기</span>
+          <span class="small">자주 나타나는 증상은 아이콘으로 빠르게 선택</span>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="openEffectsDetail()">전체 화면</button>
+      </div>
+
+      <div class="row">
+        <div style="flex:1; min-width:260px;">
+          <h3 style="margin:0 0 4px; font-size:0.95rem; color:#065f46;">1) 주요 증상 선택</h3>
+          <div class="effect-icon-row" id="effect-icons"></div>
+          <div id="effect-tips" class="effect-tips" style="display:none;"></div>
+
+          <form id="side-effect-form" style="margin-top:8px;">
+            <label>증상 메모 (선택)</label>
+            <textarea id="side-effect-notes" placeholder="예: 심장이 두근거리고, 손이 약간 떨렸어요."></textarea>
+            <label>발생 시각</label>
+            <input type="datetime-local" id="side-effect-time" />
+            <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">부작용 기록 저장</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="flex:1; min-width:260px;">
+          <h3 style="margin:0 0 4px; font-size:0.95rem; color:#065f46;">2) 내 부작용 기록</h3>
+          <div id="side-effect-list" class="small">아직 기록이 없습니다.</div>
+
+          <h3 style="margin:10px 0 4px; font-size:0.95rem; color:#065f46;">3) 다른 사람 후기</h3>
+          <div style="display:flex; gap:6px;">
+            <div style="flex:1; min-width:180px;">
+              <h4 style="margin:4px 0; font-size:0.9rem; color:#065f46;">후기</h4>
+              <div id="peer-stories" class="small"></div>
+            </div>
+            <div style="flex:1; min-width:180px;">
+              <h4 style="margin:4px 0; font-size:0.9rem; color:#065f46;">해결 방법</h4>
+              <div id="peer-solutions" class="small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-4 배너/정보 -->
+    <section class="panel" id="extra-section-banner">
+      <div class="panel-title">
+        <div class="panel-title-left">
+          <span>카페인 정보 / 줄이기 캠페인</span>
+          <span class="small">지식인 크롤링 결과(파일) 기반 인기 상품 + 캠페인 예시</span>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="openBannerDetail()">전체 화면</button>
+      </div>
+      <div class="small">
+        아래 표는 <code>popular_products.json</code> 파일(지식인 크롤링 전처리 결과)을 불러와서 구성합니다.
+        파일이 없거나 읽기에 실패하면, 예시 샘플 데이터를 대신 보여줍니다.
+      </div>
+      <div class="banner-cards">
+
+        <!-- 좌측: 지식인 크롤링 -->
+        <div class="banner-card" style="flex:1.6;">
+          <div class="banner-card-title">📦 지식인 기반 유명 음료·식품 카페인</div>
+          <div class="small">
+            <label style="display:block; margin-bottom:4px;">키워드 입력 (선택)</label>
+            <div class="row" style="align-items:flex-end;">
+              <div style="flex:2; min-width:140px;">
+                <input type="text" id="naver-keyword-input" placeholder="예: 에너지 드링크, 캔커피, 콜라" />
+              </div>
+              <div style="flex:1; min-width:120px;">
+                <button type="button" class="btn btn-outline" id="naver-fetch-btn">
+                  데이터 불러오기(지식인 기반)
+                </button>
+              </div>
+            </div>
+            <div class="small" id="naver-fetch-hint" style="margin-top:4px;">
+              * 버튼을 누르면 같은 폴더의 <b>popular_products.json</b> 파일을 읽어와 목록을 보여줍니다.
+              (파일이 없으면 샘플 데이터를 사용)
+            </div>
+          </div>
+          <div class="small" style="margin-top:6px; max-height:220px; overflow:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.78rem;">
+              <thead>
+                <tr>
+                  <th style="text-align:left; padding:4px; border-bottom:1px solid #a7f3d0;">순위</th>
+                  <th style="text-align:left; padding:4px; border-bottom:1px solid #a7f3d0;">상품명</th>
+                  <th style="text-align:left; padding:4px; border-bottom:1px solid #a7f3d0;">유형</th>
+                  <th style="text-align:right; padding:4px; border-bottom:1px solid #a7f3d0;">등장 빈도</th>
+                  <th style="text-align:right; padding:4px; border-bottom:1px solid #a7f3d0;">예상 카페인(mg)</th>
+                </tr>
+              </thead>
+              <tbody id="popular-products-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 우측: 카페인 줄이기 캠페인 -->
+        <div class="banner-card">
+          <div class="banner-card-title">🌱 카페인 줄이기 캠페인/방법</div>
+          <ul class="small">
+            <li>오후 4시 이후 카페인 대신 물·무카페인 티 마시기</li>
+            <li>일일 최대 섭취량을 정해두고 앱에서 초과 시 알림 받기</li>
+            <li>친구들과 “노카페인 챌린지” 주간 운영하기</li>
+          </ul>
+          <div class="small" style="margin-top:4px;">
+            학교·보건소·지자체에서 진행하는 <b>카페인 줄이기 캠페인</b> 사이트를 연결하는 버튼을 둘 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 플로팅 버튼 -->
+<div id="fab-menu-button">＋</div>
+<div id="fab-overlay">
+  <div id="fab-menu">
+    <button onclick="openIntake()">📒 카페인 기록</button>
+    <button onclick="openStatsDetail()">📊 그래프/통계(세부)</button>
+    <button onclick="showExtraCombined()">📚 추가 기능 전체</button>
+    <button onclick="showHome()">🏠 기본 화면</button>
+  </div>
+</div>
+
+<!-- 하단 고정 버튼 -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-pill" onclick="openIntake()">
+      <div class="nav-dot"></div>
+      <span>오늘 카페인 섭취, 바로 기록하기</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+  const HALF_LIFE_HOURS = 5;
+  const DEFAULT_WEIGHT_KG = 60;
+  let userProfile = { weightKg: DEFAULT_WEIGHT_KG };
+  let RECOMMENDED_MG = Math.round(DEFAULT_WEIGHT_KG * 2.5);
+  let MAX_MG = RECOMMENDED_MG * 1.5;
+
+  let intakes = [];
+  let sideEffects = [];
+  let currentEditId = null;
+  let extraDetailMode = null;
+
+  const POPULAR_PRODUCTS_SAMPLE = [
+    { rank:1, name:"몬스터 에너지", category:"샘플", count:120, caffeineMg:100 },
+    { rank:2, name:"레드불", category:"샘플", count:95, caffeineMg:80 },
+    { rank:3, name:"핫식스", category:"샘플", count:80, caffeineMg:60 },
+    { rank:4, name:"조지아 에메랄드 마운틴", category:"샘플", count:50, caffeineMg:120 },
+    { rank:5, name:"코카콜라", category:"샘플", count:45, caffeineMg:25 }
+  ];
+
+  // 지식인/표준 정보를 모아두는 간단한 상품 DB
+// 지식인/표준 정보를 모아두는 간단한 상품 DB (이마트24 기준 RTD + 에너지드링크)
+const PRODUCT_DB = [
+  /* =======================
+   *  에너지 드링크 (이마트24)
+   * ======================= */
+  {
+    keyWords: ["몬스터", "몬스터에너지", "몬스터 에너지", "monster", "monster energy"],
+    brand: "몬스터",
+    store: "이마트24",
+    name: "몬스터 에너지 355ml",
+    caffeineMg: 100,
+    volumeMl: 355,
+    category: "에너지 드링크"
+  },
+  {
+    keyWords: ["핫식스", "핫식스더킹", "핫식스 더킹", "hot6", "hot six", "the king"],
+    brand: "핫식스",
+    store: "이마트24",
+    name: "핫식스 더킹 355ml",
+    caffeineMg: 100,
+    volumeMl: 355,
+    category: "에너지 드링크"
+  },
+  {
+    keyWords: ["핫식스", "핫식스더킹", "핫식스 더킹", "hot6", "hot six", "the king"],
+    brand: "핫식스",
+    store: "이마트24",
+    name: "핫식스 더킹 500ml",
+    caffeineMg: 140,
+    volumeMl: 500,
+    category: "에너지 드링크"
+  },
+  {
+    keyWords: ["레드불", "red bull", "redbull"],
+    brand: "레드불",
+    store: "이마트24",
+    name: "레드불 250ml",
+    caffeineMg: 62.5,
+    volumeMl: 250,
+    category: "에너지 드링크"
+  },
+
+  /* =======================
+   *  스타벅스 RTD (캔/보틀)
+   * ======================= */
+  {
+    keyWords: ["스타벅스", "더블샷바닐라", "더블샷 바닐라", "더블샷", "바닐라 더블샷"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 더블샷 바닐라 200ml(캔/보틀)",
+    caffeineMg: 140,
+    volumeMl: 200,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "더블샷바닐라", "더블샷 바닐라", "더블샷", "바닐라 더블샷"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 더블샷 바닐라 275ml(캔/보틀)",
+    caffeineMg: 193,
+    volumeMl: 275,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "더블샷에스프레소크림", "더블샷 에스프레소 크림", "더블샷크림"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 더블샷 에스프레소 크림 200ml",
+    caffeineMg: 103,
+    volumeMl: 200,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "더블샷에스프레소크림", "더블샷 에스프레소 크림", "더블샷크림"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 더블샷 에스프레소 크림 275ml",
+    caffeineMg: 142,
+    volumeMl: 275,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "더블샷돌체", "더블샷 돌체", "돌체 더블샷"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 더블샷 돌체 275ml",
+    caffeineMg: 193,
+    volumeMl: 275,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "파이크플레이스로스트블랙", "파이크 플레이스 로스트 블랙", "파이크플레이스", "파이크 플레이스"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 파이크 플레이스 로스트 블랙 200ml",
+    caffeineMg: 107,
+    volumeMl: 200,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "파이크플레이스로스트블랙", "파이크 플레이스 로스트 블랙", "파이크플레이스", "파이크 플레이스"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 파이크 플레이스 로스트 블랙 275ml",
+    caffeineMg: 147,
+    volumeMl: 275,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "카페베로나블랙", "카페 베로나 블랙", "베로나"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 카페 베로나 블랙 275ml",
+    caffeineMg: 151,
+    volumeMl: 275,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "오리지날", "오리지널", "starbucks original"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 오리지날 281ml",
+    caffeineMg: 102,
+    volumeMl: 281,
+    category: "RTD 커피(캔/보틀)"
+  },
+  {
+    keyWords: ["스타벅스", "모카", "스타벅스 모카"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 모카 281ml",
+    caffeineMg: 82,
+    volumeMl: 281,
+    category: "RTD 커피(캔/보틀)"
+  },
+
+  /* =======================
+   *  스타벅스 컵 제품
+   * ======================= */
+  {
+    keyWords: ["스타벅스", "바닐라", "컵바닐라", "스타벅스 컵 바닐라"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 바닐라 200ml(컵)",
+    caffeineMg: 92,
+    volumeMl: 200,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["스타벅스", "카페라떼", "카페 라떼", "라떼", "컵라떼"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 카페라떼 200ml(컵)",
+    caffeineMg: 92,
+    volumeMl: 200,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["스타벅스", "카페라떼", "카페 라떼", "라떼", "컵라떼"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 카페라떼 320ml(컵)",
+    caffeineMg: 147,
+    volumeMl: 320,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["스타벅스", "카페모카", "카페 모카", "모카", "컵모카"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 카페모카 320ml(컵)",
+    caffeineMg: 147,
+    volumeMl: 320,
+    category: "컵 커피"
+  },
+
+  /* =======================
+   *  스타벅스 PET/펫
+   * ======================= */
+  {
+    keyWords: ["스타벅스", "밀크티", "스타벅스 밀크티"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 밀크티 325ml(PET)",
+    caffeineMg: 116,
+    volumeMl: 325,
+    category: "티/밀크티"
+  },
+  {
+    keyWords: ["스타벅스", "셀렉트바닐라라떼", "셀렉트 바닐라 라떼"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 셀렉트 바닐라 라떼 300ml(PET)",
+    caffeineMg: 133,
+    volumeMl: 300,
+    category: "RTD 커피(PET)"
+  },
+  {
+    keyWords: ["스타벅스", "셀렉트카페라떼", "셀렉트 카페 라떼"],
+    brand: "스타벅스",
+    store: "이마트24",
+    name: "스타벅스 셀렉트 카페 라떼 300ml(PET)",
+    caffeineMg: 133,
+    volumeMl: 300,
+    category: "RTD 커피(PET)"
+  },
+
+  /* =======================
+   *  매일 바리스타 (컵)
+   * ======================= */
+  {
+    keyWords: ["매일", "바리스타", "에스프레소라떼", "에스프레소 라떼"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 에스프레소 라떼 250ml(컵)",
+    caffeineMg: 110,
+    volumeMl: 250,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "로어슈거에스프레소라떼", "로어슈거 에스프레소 라떼", "로슈거"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 로어슈거 에스프레소 라떼 250ml(컵)",
+    caffeineMg: 115,
+    volumeMl: 250,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "모카프레소", "모카 프레소"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 모카프레소 250ml(컵)",
+    caffeineMg: 95,
+    volumeMl: 250,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "카라멜딥프레소", "카라멜 딥프레소"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 카라멜 딥프레소 250ml(컵)",
+    caffeineMg: 100,
+    volumeMl: 250,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "스모키로스티드라떼", "스모키 로스티드 라떼"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 스모키 로스티드 라떼 250ml(컵)",
+    caffeineMg: 113,
+    volumeMl: 250,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "마다가스카르바닐라빈라떼", "마다가스카르 바닐라빈 라떼", "바닐라빈 라떼"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 마다가스카르 바닐라빈 라떼 325ml(컵)",
+    caffeineMg: 105,
+    volumeMl: 325,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "벨지엄쇼콜라모카", "벨지엄 쇼콜라 모카"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 벨지엄 쇼콜라 모카 325ml(컵)",
+    caffeineMg: 125,
+    volumeMl: 325,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "돌체라떼", "돌체 라떼"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 돌체 라떼 325ml(컵)",
+    caffeineMg: 130,
+    volumeMl: 325,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "시그니처드립라떼", "시그니처 드립 라떼"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 시그니처 드립 라떼 325ml(컵)",
+    caffeineMg: 160,
+    volumeMl: 325,
+    category: "컵 커피"
+  },
+  {
+    keyWords: ["매일", "바리스타", "콜드브루블랙", "콜드 브루 블랙", "콜드브루"],
+    brand: "매일 바리스타",
+    store: "이마트24",
+    name: "바리스타 콜드브루 블랙 325ml(컵)",
+    caffeineMg: 165,
+    volumeMl: 325,
+    category: "콜드브루/블랙"
+  }
+];
+
+// ===== [SYLLABLE_MATCH_UTIL] 상품명 음절(글자) 단위 매칭 유틸 =====
+function normalizeKorText(text) {
+  return (text || '')
+    .toLowerCase()
+    .replace(/\s+/g, '')               // 공백 제거
+    .replace(/[^0-9가-힣a-z]/g, '');    // 한글/숫자/영문 외 제거
+}
+
+// baseStr: DB에 있는 상품명이나 키워드
+// ocrText: OCR로 추출된 전체 텍스트
+// 반환값: 0~1 (1이면 baseStr의 모든 글자가 ocrText에 등장)
+function syllableMatchScore(baseStr, ocrText) {
+  const base = normalizeKorText(baseStr);
+  const txt  = normalizeKorText(ocrText);
+  if (!base || !txt) return 0;
+
+  let matched = 0;
+  for (const ch of base) {
+    if (txt.includes(ch)) matched++;
+  }
+  return matched / base.length;
+}
+
+// OCR 텍스트와 가장 잘 맞는 상품(DB)을 찾는 함수
+function findProductBySyllables(ocrText) {
+  let bestProduct = null;
+  let bestScore = 0;
+
+  for (const p of PRODUCT_DB) {
+    const candidates = [p.name, ...(p.keyWords || [])];
+
+    for (const cand of candidates) {
+      const score = syllableMatchScore(cand, ocrText);
+
+      // 1. 모든 글자가 포함된 "완전매칭"이면 바로 채택
+      if (score === 1 && normalizeKorText(cand).length > 0) {
+        return p;
+      }
+
+      // 2. 완전매칭은 아니지만 꽤 높은 유사도(예: 0.7 이상)를 가진 경우
+      if (score > bestScore && score >= 0.7) {
+        bestScore = score;
+        bestProduct = p;
+      }
+    }
+  }
+
+  return bestProduct;  // 없으면 null
+}
+
+
+  const EFFECT_DEFS = [
+    { id:'palpitation', icon:'💓', label:'심장 두근거림', tip:'일시적으로 카페인 섭취를 중단하고, 깊게 숨을 쉬며 휴식을 취하세요. 증상이 계속되면 보호자·의사와 상의해야 합니다.' },
+    { id:'insomnia', icon:'🌙', label:'잠이 안 옴', tip:'늦은 오후 이후 카페인 섭취를 피하고, 취침 1시간 전에는 스마트폰·밝은 화면을 줄이는 것이 좋습니다.' },
+    { id:'anxiety', icon:'😰', label:'초조/불안', tip:'물을 충분히 마시고, 짧은 산책·스트레칭으로 몸을 풀어 주세요. 불안이 심하면 상담 선생님·전문의와 상의하세요.' },
+    { id:'headache', icon:'🤕', label:'두통', tip:'물을 마시고, 조용하고 어두운 곳에서 잠깐 눈을 감고 쉬는 것이 도움이 될 수 있습니다. 일상에 지장을 줄 정도라면 병원 진료가 필요합니다.' },
+    { id:'stomach', icon:'🤢', label:'속쓰림/메스꺼움', tip:'공복 카페인을 피하고, 가볍게 식사를 한 뒤 따뜻한 물을 조금씩 마시세요. 구토·복통이 심하면 보호자에게 바로 알리세요.' },
+    { id:'etc', icon:'❓', label:'기타', tip:'자신이 느낀 증상을 자세히 적어 두면 의사·보호자가 상태를 파악하는 데 도움이 됩니다.' }
+  ];
+
+  const PEER_STORIES = [
+    { icon:'💓', label:'심장 두근거림', text:'고3 학생 / 에너지 드링크 2캔(약 300mg) 섭취 후 심장이 빠르게 뛰고 불안감을 느낌. 이후 오후 4시 이후 카페인 금지, 하루 1잔만 마시는 습관으로 교정.' },
+    { icon:'🌙', label:'잠이 안 옴', text:'중3 학생 / 시험기간 매일 캔커피 + 콜라를 마시다 새벽 3시까지 잠 못 자는 날이 이어짐. 수면일기를 쓰며 카페인 섭취 시간을 당겨 수면 리듬을 회복.' },
+    { icon:'🤢', label:'속쓰림', text:'고1 학생 / 아침을 거르고 라떼를 마신 뒤 속이 메스꺼움. 이후 “공복 카페인 금지” 원칙을 세우고, 간단히라도 빵·바나나를 먹고 마심.' }
+  ];
+
+  function isSameDay(d1, d2) {
+    return d1.getFullYear() === d2.getFullYear() &&
+           d1.getMonth() === d2.getMonth() &&
+           d1.getDate() === d2.getDate();
+  }
+  function formatDateTimeLocal(date) {
+    const pad = n => String(n).padStart(2,'0');
+    return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+  function formatDateTimeView(date) {
+    const pad = n => String(n).padStart(2,'0');
+    return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function loadData() {
+    try {
+      intakes = JSON.parse(localStorage.getItem('intakes') || '[]');
+      sideEffects = JSON.parse(localStorage.getItem('sideEffects') || '[]');
+      const storedProfile = JSON.parse(localStorage.getItem('userProfile') || '{}');
+      if (storedProfile && typeof storedProfile.weightKg === 'number' && storedProfile.weightKg > 0) {
+        userProfile.weightKg = storedProfile.weightKg;
+      }
+    } catch (e) {
+      intakes = [];
+      sideEffects = [];
+    }
+    updateRecommendedFromProfile();
+  }
+  function saveData() {
+    localStorage.setItem('intakes', JSON.stringify(intakes));
+    localStorage.setItem('sideEffects', JSON.stringify(sideEffects));
+  }
+  function saveUserProfile() {
+    localStorage.setItem('userProfile', JSON.stringify(userProfile));
+  }
+  function updateRecommendedFromProfile() {
+    const w = userProfile.weightKg || DEFAULT_WEIGHT_KG;
+    RECOMMENDED_MG = Math.round(w * 2.5);
+    MAX_MG = RECOMMENDED_MG * 1.5;
+    const wtInput = document.getElementById('weight-kg');
+    if (wtInput) wtInput.value = w;
+    const label = document.getElementById('cup-mark-label');
+    if (label) label.textContent = `일일 권장 섭취량 (약 ${RECOMMENDED_MG} mg)`;
+  }
+
+  function updateEditSelect() {
+    const sel = document.getElementById('edit-intake-select');
+    if (!sel) return;
+    const items = intakes.slice().sort((a,b)=>new Date(b.takenAt) - new Date(a.takenAt));
+    if (!items.length) {
+      sel.innerHTML = '<option value="">수정할 기록이 없습니다.</option>';
+      return;
+    }
+    const pad = n => String(n).padStart(2,'0');
+    sel.innerHTML = items.map(i => {
+      const d = new Date(i.takenAt);
+      const label = `[${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}] ${i.productName} (${i.caffeineMg}mg)`;
+      return `<option value="${i.id}">${label}</option>`;
+    }).join('');
+  }
+
+  function updateTodaySummary() {
+    const today = new Date();
+    let total = 0;
+    let count = 0;
+    intakes.forEach(i => {
+      const d = new Date(i.takenAt);
+      if (isSameDay(d, today)) {
+        total += i.caffeineMg;
+        count++;
+      }
+    });
+
+    const summaryDiv = document.getElementById('today-summary');
+    if (summaryDiv) {
+      summaryDiv.innerHTML = `
+        <div class="stat-row"><span>오늘 총 섭취량</span><span><b>${total.toFixed(0)} mg</b></span></div>
+        <div class="stat-row"><span>기록된 섭취 횟수</span><span>${count}회</span></div>
+      `;
+    }
+
+    const cupFill = document.getElementById('cup-fill');
+    const cupText = document.getElementById('cup-text');
+    const cupShell = document.getElementById('cup-gauge');
+    const cupBody = document.querySelector('.cup-body');
+    if (cupFill && cupText) {
+      let percent = MAX_MG > 0 ? (total / MAX_MG) * 100 : 0;
+      if (percent > 100) percent = 100;
+      if (percent < 0) percent = 0;
+      cupFill.style.height = `${percent}%`;
+      cupText.textContent = `${total.toFixed(0)} mg`;
+
+      if (cupShell && total > RECOMMENDED_MG && !window._cupAlertShown) {
+        window._cupAlertShown = true;
+        const showOnce = () => {
+          cupShell.classList.add('alert');
+          if (cupBody) cupBody.classList.add('shake');
+          setTimeout(() => {
+            cupShell.classList.remove('alert');
+            if (cupBody) cupBody.classList.remove('shake');
+          }, 2000);
+        };
+        showOnce();
+        setTimeout(showOnce, 2500);
+      }
+    }
+  }
+
+  // ===== OCR 함수 (all_ocr 수정.html에서 가져와 통합) =====
+  async function runOCR(file) {
+    const apiKey = "K87918974988957";  // ★ 실제 사용할 때는 본인 키로 교체
+
+   const formData = new FormData();
+  formData.append("apikey", apiKey);
+  formData.append("language", "kor");          // 한글 OCR
+  formData.append("isOverlayRequired", "false");
+  formData.append("OCREngine", "2");           // ★★ 핵심: 엔진2 사용 설정 ★★
+  formData.append("file", file);
+
+  const response = await fetch("https://api.ocr.space/parse/image", {
+    method: "POST",
+    body: formData,
+  });
+
+  const result = await response.json();
+  if (result.ParsedResults && result.ParsedResults.length > 0) {
+    return result.ParsedResults[0].ParsedText;
+  }
+  return "";
+}
+// [OCR 함수 끝 - 엔진2 사용 버전]
+
+
+  function guessFromFilename(name) {
+    // 파일명 전체를 소문자로
+    name = name.toLowerCase();
+
+    // 1) 먼저 PRODUCT_DB에서 정확히 아는 상품인지 확인
+    const dbHit = PRODUCT_DB.find(p =>
+      p.keyWords.some(k => name.includes(k.toLowerCase()))
+    );
+    if (dbHit) {
+      return {
+        mg: dbHit.caffeineMg,
+        label: `${dbHit.name} (${dbHit.volumeMl}ml, 약 ${dbHit.caffeineMg}mg)`
+      };
+    }
+
+    // 2) DB에 없으면 기존 규칙 사용
+    if (name.includes('coffee') || name.includes('cafe') || name.includes('latte') || name.includes('americano')) {
+      return { mg: 80, label: '커피(추정)' };
+    }
+    if (name.includes('energy')) {
+      return { mg: 120, label: '에너지 드링크(추정)' };
+    }
+    if (name.includes('tea') || name.includes('green')) {
+      return { mg: 40, label: '차/티(추정)' };
+    }
+    if (name.includes('cola') || name.includes('coke')) {
+      return { mg: 30, label: '콜라/탄산음료(추정)' };
+    }
+    if (name.includes('choco') || name.includes('chocolate')) {
+      return { mg: 30, label: '초콜릿/디저트(추정)' };
+    }
+    if (name.includes('snack') || name.includes('cookie') || name.includes('cake')) {
+      return { mg: 20, label: '간식/과자(추정)' };
+    }
+    return null;
+  }
+
+function guessFromProductName(text) {
+  const name = (text || '').toLowerCase();
+  if (!name) return null;
+
+  // 1) 먼저 OCR와 동일한 음절 매칭으로 DB 검색
+  const dbHit = findProductBySyllables(text);
+  if (dbHit) {
+    return {
+      mg: dbHit.caffeineMg,
+      label: `${dbHit.name} (${dbHit.volumeMl}ml, 약 ${dbHit.caffeineMg}mg)`
+    };
+  }
+
+  // 2) PRODUCT_DB 키워드에 직접 포함되는지 확인
+  const dbDirect = PRODUCT_DB.find(p =>
+    p.keyWords.some(k => name.includes(k.toLowerCase()))
+  );
+  if (dbDirect) {
+    return {
+      mg: dbDirect.caffeineMg,
+      label: `${dbDirect.name} (${dbDirect.volumeMl}ml, 약 ${dbDirect.caffeineMg}mg)`
+    };
+  }
+
+  // 3) DB에 없으면 기존 규칙 사용
+  if (name.includes('아메리카노') || name.includes('americano')) {
+    return { mg: 100, label: '아메리카노(추정)' };
+  }
+  if (name.includes('에스프레소') || name.includes('espresso')) {
+    return { mg: 80, label: '에스프레소(추정)' };
+  }
+  if (name.includes('라떼') || name.includes('latte')) {
+    return { mg: 75, label: '라떼/우유커피(추정)' };
+  }
+  if (name.includes('콜라') || name.includes('cola') || name.includes('coke')) {
+    return { mg: 30, label: '콜라/탄산음료(추정)' };
+  }
+  if (name.includes('에너지') || name.includes('몬스터') || name.includes('레드불') || name.includes('energy')) {
+    return { mg: 120, label: '에너지 드링크(추정)' };
+  }
+  if (name.includes('티') || name.includes('tea') || name.includes('녹차') || name.includes('그린티')) {
+    return { mg: 40, label: '차/티(추정)' };
+  }
+  if (name.includes('초콜릿') || name.includes('초코') || name.includes('choco') || name.includes('chocolate')) {
+    return { mg: 30, label: '초콜릿/디저트(추정)' };
+  }
+  if (name.includes('쿠키') || name.includes('cookie') || name.includes('케이크') || name.includes('cake')) {
+    return { mg: 20, label: '간식/과자(추정)' };
+  }
+
+  return null;
+}
+
+  // ---- 지식인 JSON + 샘플 필터링 & 렌더링 ----
+  function filterPopularProducts(keyword) {
+    const kw = (keyword || '').trim().toLowerCase();
+    if (!kw) return POPULAR_PRODUCTS_SAMPLE;
+    return POPULAR_PRODUCTS_SAMPLE.filter(p =>
+      p.name.toLowerCase().includes(kw) ||
+      (p.category || '').toLowerCase().includes(kw)
+    );
+  }
+
+  function renderPopularProducts(list) {
+    const tbody = document.getElementById('popular-products-body');
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="padding:4px;">검색 결과가 없습니다. 키워드를 바꾸거나 비워서 다시 시도해 보세요.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(item => `
+      <tr>
+        <td style="padding:4px; border-bottom:1px solid #d1fae5;">${item.rank ?? ''}</td>
+        <td style="padding:4px; border-bottom:1px solid #d1fae5;">${item.name}</td>
+        <td style="padding:4px; border-bottom:1px solid #d1fae5;">${item.category ?? ''}</td>
+        <td style="padding:4px; border-bottom:1px solid #d1fae5; text-align:right;">${item.count ?? ''}</td>
+        <td style="padding:4px; border-bottom:1px solid #d1fae5; text-align:right;">${item.caffeineMg ?? '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  // popular_products.json(지식인 크롤링 결과)을 읽어오는 함수
+  async function loadPopularProducts(keyword) {
+    try {
+      const res = await fetch('popular_products.json'); // 같은 폴더에 위치
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const all = await res.json(); // [{rank,name,category,count,caffeineMg}, ...]
+      const kw = (keyword || '').trim();
+      if (!kw) return all;
+      return all.filter(p =>
+        (p.name && p.name.includes(kw)) ||
+        (p.category && p.category.includes(kw))
+      );
+    } catch (err) {
+      console.error('popular_products.json 로드 실패, 샘플로 대체합니다.', err);
+      return filterPopularProducts(keyword);
+    }
+  }
+
+document.addEventListener('change', function(e) {
+  // ★ 파일 선택 시: 파일명이 아니라 OCR 결과 텍스트를 기준으로 제품명/카페인 추정
+  if (e.target.id === 'photo-input') {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const caffeineInput = document.getElementById('caffeine-mg');
+    const productInput  = document.getElementById('product-name');
+    const hint          = document.getElementById('photo-hint');
+
+    if (hint) {
+      hint.textContent = '이미지에서 라벨 텍스트를 분석하는 중입니다...';
+    }
+
+    // 1) OCR 실행 → 텍스트 기반으로 제품명 / 카페인 양 추정
+    runOCR(file).then(text => {
+      const rawText = (text || '').trim();
+
+      if (!rawText) {
+        // OCR 자체가 실패한 경우: 마지막 수단으로만 파일명 사용
+        const fileGuess = guessFromFilename(file.name || '');
+        if (fileGuess && caffeineInput && !caffeineInput.value) {
+          caffeineInput.value = fileGuess.mg;
+        }
+        if (productInput && !productInput.value && fileGuess) {
+          productInput.value = fileGuess.label;
+        }
+        if (hint) {
+          hint.innerHTML = 'OCR로 라벨 텍스트를 읽지 못했습니다. ' +
+                           (fileGuess
+                             ? `파일명을 기준으로 <b>${fileGuess.label}</b>로 추정하여 약 <b>${fileGuess.mg}</b> mg로 입력했습니다. 실제와 다를 수 있습니다.`
+                             : '제품명 또는 카페인 양을 직접 입력해 주세요.');
+        }
+        return;
+      }
+
+      // 2) OCR 텍스트에서 제품명 후보(첫 번째 의미 있는 줄) 뽑기
+      const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      const firstLine = lines[0] || rawText;
+      if (productInput && !productInput.value) {
+        productInput.value = firstLine;
+      }
+
+      // 3) OCR 텍스트에서 "숫자 + mg" 형식 직접 추출 (예: 100mg)
+      let mgFromLabel = null;
+      const mgMatch = rawText.match(/(\d+)\s*mg/i);
+      if (mgMatch) {
+        mgFromLabel = parseInt(mgMatch[1], 10);
+      }
+
+      // 4) OCR 전체 텍스트를 상품 DB와 음절 단위로 대조
+      let dbProduct = findProductBySyllables(rawText);   // ★ [SYLLABLE_MATCH_UTIL] 사용
+      let guess = null;
+
+      if (dbProduct) {
+        // DB에 있는 상품과 음절 매칭이 된 경우
+        guess = {
+          mg: dbProduct.caffeineMg,
+          label: `${dbProduct.name} (${dbProduct.volumeMl}ml, 약 ${dbProduct.caffeineMg}mg)`
+        };
+
+        // 제품명 칸을 DB 상품명으로 보정
+        if (productInput && !productInput.value) {
+          productInput.value = dbProduct.name;
+        }
+      } else if (!mgFromLabel) {
+        // DB에서도 못 찾고, mg 숫자도 없을 때 → 기존 제품명 기반 추정 사용
+        guess = guessFromProductName(firstLine || rawText);
+      }
+
+      // 5) 카페인 입력칸 채우기 (이미 직접 입력한 값이 없을 때만 자동 입력)
+      if (caffeineInput && !caffeineInput.value) {
+        if (mgFromLabel) {
+          caffeineInput.value = mgFromLabel;
+        } else if (guess) {
+          caffeineInput.value = guess.mg;
+        }
+      }
+
+      // 6) 안내문 구성
+      if (hint) {
+        let msg = 'OCR로 라벨 텍스트를 인식했습니다.';
+        if (firstLine) {
+          msg += ` (예: "<b>${firstLine}</b>")`;
+        }
+        if (mgFromLabel) {
+          msg += ` 라벨에서 <b>${mgFromLabel}mg</b> 문구를 찾아 카페인 양을 자동 입력했습니다.`;
+        } else if (dbProduct && guess) {
+          msg += ` 인식된 텍스트와 상품 DB를 음절 단위로 대조하여 <b>${guess.label}</b>로 판단하고, 약 <b>${guess.mg}</b> mg로 자동 입력했습니다.`;
+        } else if (guess) {
+          msg += ` 라벨에 나타난 제품명을 바탕으로 <b>${guess.label}</b>로 추정하여 약 <b>${guess.mg}</b> mg로 자동 입력했습니다.`;
+        } else {
+          msg += ' 다만 카페인 양/종류를 정확히 찾지 못해, 제품명 또는 카페인 양은 직접 확인해 주세요.';
+        }
+        hint.innerHTML = msg;
+      }
+
+    }).catch(err => {
+      console.error('OCR 에러:', err);
+      const caffeineInput = document.getElementById('caffeine-mg');
+      const productInput  = document.getElementById('product-name');
+      const hint          = document.getElementById('photo-hint');
+
+      // OCR도 실패하면 마지막으로만 파일명 추정 사용
+      const fileGuess = guessFromFilename(file.name || '');
+      if (fileGuess && caffeineInput && !caffeineInput.value) {
+        caffeineInput.value = fileGuess.mg;
+      }
+      if (productInput && !productInput.value && fileGuess) {
+        productInput.value = fileGuess.label;
+      }
+      if (hint) {
+        hint.innerHTML =
+          '이미지 분석 중 오류가 발생했습니다. ' +
+          (fileGuess
+            ? `파일명을 기준으로 <b>${fileGuess.label}</b>로 추정하여 약 <b>${fileGuess.mg}</b> mg로 입력했습니다. 실제와 다를 수 있습니다.`
+            : '제품명 또는 카페인 양을 직접 입력해 주세요.');
+      }
+    });
+
+    return; // 이하 다른 change 핸들러로 내려가지 않도록 여기서 종료
+  }
+
+  // ★ 나머지 change 핸들러들은 기존 코드 그대로 유지
+  if (e.target.id === 'period-select') {
+    updateStats();
+  }
+  if (e.target.id === 'sleep-time' || e.target.id === 'caffeine-range') {
+    updateCaffeineGraph();
+  }
+  if (e.target.id === 'weight-kg') {
+    const val = parseFloat(e.target.value || '0');
+    if (!isNaN(val) && val > 0) {
+      userProfile.weightKg = val;
+      updateRecommendedFromProfile();
+      saveUserProfile();
+      updateTodaySummary();
+      updateStats();
+      updateCaffeineGraph();
+    }
+  }
+});
+
+  document.addEventListener('click', function(e) {
+    if (e.target.id === 'now-btn') {
+      const input = document.getElementById('intake-time');
+      if (input) input.value = formatDateTimeLocal(new Date());
+      return;
+    }
+    if (e.target.id === 'guess-from-name-btn') {
+      const nameInput = document.getElementById('product-name');
+      const caffeineInput = document.getElementById('caffeine-mg');
+      const hint = document.getElementById('photo-hint');
+      const text = nameInput ? nameInput.value.trim() : '';
+      if (!text) {
+        alert('먼저 제품/음식 이름을 입력해 주세요.');
+        return;
+      }
+      const guessed = guessFromProductName(text);
+      if (!guessed) {
+        alert('해당 제품명에서는 카페인 양을 추정하기 어렵습니다. 직접 입력해 주세요.');
+        return;
+      }
+      if (caffeineInput.value) {
+        if (!confirm('이미 입력된 카페인 양이 있습니다. 제품명 기준 추정값으로 덮어쓸까요?')) return;
+      }
+      caffeineInput.value = guessed.mg;
+      if (hint) {
+        hint.innerHTML = `제품명을 바탕으로 <b>${guessed.label}</b>로 인식하여 약 <b>${guessed.mg}</b> mg로 자동 입력했습니다. 실제 상품과는 차이가 있을 수 있습니다.`;
+      }
+      return;
+    }
+    if (e.target.id === 'edit-mode-btn') {
+      const box = document.getElementById('edit-tools');
+      if (!box) return;
+      const visible = box.style.display !== 'none';
+      box.style.display = visible ? 'none' : 'block';
+      if (!visible) updateEditSelect();
+      return;
+    }
+    if (e.target.id === 'load-intake-btn') {
+      const sel = document.getElementById('edit-intake-select');
+      if (!sel || !sel.value) {
+        alert('수정할 기록이 없습니다.');
+        return;
+      }
+      const id = sel.value;
+      const intake = intakes.find(i => String(i.id) === id);
+      if (!intake) {
+        alert('선택한 기록을 찾을 수 없습니다.');
+        return;
+      }
+      document.getElementById('product-name').value = intake.productName || '';
+      document.getElementById('amount-note').value = intake.amountNote || '';
+      document.getElementById('caffeine-mg').value = intake.caffeineMg;
+      document.getElementById('intake-time').value = formatDateTimeLocal(new Date(intake.takenAt));
+      document.getElementById('meal-timing').value = intake.mealTiming || 'AFTER';
+      document.getElementById('category').value = intake.category || 'drink';
+      currentEditId = intake.id;
+      const submitBtn = document.getElementById('submit-intake-btn');
+      if (submitBtn) submitBtn.textContent = '수정 내용 저장';
+      const cupText = document.getElementById('today-cup-text');
+      if (cupText) cupText.textContent = '선택한 기록을 수정한 뒤 “수정 내용 저장”을 누르면 반영됩니다.';
+      return;
+    }
+
+    if (e.target.closest && e.target.closest('.drag-hint')) {
+      showExtraCombined();
+      return;
+    }
+
+    const chip = e.target.closest && e.target.closest('.effect-chip');
+    if (chip) {
+      document.querySelectorAll('.effect-chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      const def = EFFECT_DEFS.find(d=>d.id===chip.dataset.id);
+      const tipsDiv = document.getElementById('effect-tips');
+      if (def && tipsDiv) {
+        tipsDiv.style.display = 'block';
+        tipsDiv.textContent = def.tip + ' (심하거나 반복되면 반드시 보호자·전문가에게 알려야 합니다.)';
+      }
+      return;
+    }
+
+    // 지식인 기반 popular_products.json 로드 버튼
+    if (e.target.id === 'naver-fetch-btn') {
+      const input = document.getElementById('naver-keyword-input');
+      const hint = document.getElementById('naver-fetch-hint');
+      const keyword = input ? input.value : '';
+
+      loadPopularProducts(keyword)
+        .then(list => {
+          renderPopularProducts(list);
+          if (hint) {
+            hint.textContent =
+              'popular_products.json(지식인 크롤링 결과)을 기준으로 정리한 목록입니다. ' +
+              '파일이 없었거나 오류가 있으면 샘플 데이터를 사용했을 수 있습니다.';
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          renderPopularProducts(filterPopularProducts(keyword));
+          if (hint) {
+            hint.textContent = '데이터 불러오는 중 오류가 발생하여 샘플 데이터를 대신 표시합니다.';
+          }
+        });
+      return;
+    }
+  });
+
+  document.addEventListener('submit', function(e) {
+    if (e.target.id === 'intake-form') {
+      e.preventDefault();
+      const caffeineMg = parseFloat(document.getElementById('caffeine-mg').value || '0');
+      if (isNaN(caffeineMg) || caffeineMg <= 0) {
+        alert('카페인 양을 올바르게 입력해주세요.');
+        return;
+      }
+      const productName = document.getElementById('product-name').value.trim() || '미지정';
+      const amountNote = document.getElementById('amount-note').value.trim() || '';
+      const timeStr = document.getElementById('intake-time').value;
+      if (!timeStr) {
+        alert('섭취 시각을 입력해주세요.');
+        return;
+      }
+      const mealTiming = document.getElementById('meal-timing').value;
+      const category = document.getElementById('category').value;
+      const takenAtIso = new Date(timeStr).toISOString();
+
+      const submitBtn = document.getElementById('submit-intake-btn');
+      const cupText = document.getElementById('today-cup-text');
+      const isEdit = currentEditId !== null;
+
+      if (!isEdit) {
+        intakes.push({
+          id: Date.now(),
+          productName,
+          amountNote,
+          caffeineMg,
+          takenAt: takenAtIso,
+          mealTiming,
+          category
+        });
+      } else {
+        const idx = intakes.findIndex(i => i.id === currentEditId);
+        if (idx !== -1) {
+          intakes[idx].productName = productName;
+          intakes[idx].amountNote = amountNote;
+          intakes[idx].caffeineMg = caffeineMg;
+          intakes[idx].takenAt = takenAtIso;
+          intakes[idx].mealTiming = mealTiming;
+          intakes[idx].category = category;
+        }
+        currentEditId = null;
+        if (submitBtn) submitBtn.textContent = '기록 저장';
+        if (cupText) cupText.textContent = '컵 이미지를 누르거나 아래 버튼을 누르면 섭취 기록 화면으로 이동합니다.';
+      }
+
+      saveData();
+      updateTodaySummary();
+      updateStats();
+      updateCaffeineGraph();
+      updateEditSelect();
+      e.target.reset();
+
+      if (isEdit) {
+        alert('선택한 기록이 수정되었습니다.');
+      } else {
+        alert('카페인 섭취 기록이 저장되었습니다.');
+      }
+
+      // ✅ 기록 완료 후 기본 화면으로 복귀 (요청하신 동작 유지)
+      showHome();
+    }
+
+    if (e.target.id === 'side-effect-form') {
+      e.preventDefault();
+      const selectedEffect = document.querySelector('.effect-chip.active');
+      const effectId = selectedEffect ? selectedEffect.dataset.id : 'none';
+      const effectLabel = selectedEffect ? selectedEffect.dataset.label : '선택 안 함';
+      const notes = document.getElementById('side-effect-notes').value.trim();
+      const timeStr = document.getElementById('side-effect-time').value || formatDateTimeLocal(new Date());
+      if (!notes && effectId === 'none') {
+        alert('증상을 아이콘으로 선택하거나 메모에 간단히 적어 주세요.');
+        return;
+      }
+      sideEffects.push({
+        id: Date.now(),
+        effectId,
+        effectLabel,
+        notes,
+        occurredAt: new Date(timeStr).toISOString()
+      });
+      saveData();
+      renderSideEffectList();
+      e.target.reset();
+      alert('부작용 기록이 저장되었습니다.');
+    }
+  });
+
+  let statsChart = null;
+
+  function buildPeerDataPair(period, labels) {
+    const rec = RECOMMENDED_MG || 200;
+    const dailyAvg = rec * 0.7;
+    let base = [];
+
+    if (period === 'day') {
+      const per = dailyAvg / Math.max(labels.length, 1);
+      base = labels.map(() => per);
+    } else if (period === 'week') {
+      base = labels.map(() => dailyAvg);
+    } else if (period === 'month') {
+      base = labels.map(() => dailyAvg);
+    } else {
+      const monthAvg = dailyAvg * 30;
+      base = labels.map(() => monthAvg);
+    }
+
+    const weightData = base.map(v => v * 1.0);
+    const ageData = base.map(v => v * 0.9);
+    return { weightData, ageData };
+  }
+
+  function updateStats() {
+    const select = document.getElementById('period-select');
+    if (!select) return;
+    const period = select.value;
+    const now = new Date();
+    let labels = [];
+    let data = [];
+    let explain = '';
+
+    if (period === 'day') {
+      labels = Array.from({length:24}, (_,i)=>`${i}시`);
+      data = new Array(24).fill(0);
+      intakes.forEach(i=>{
+        const d = new Date(i.takenAt);
+        if (isSameDay(d, now)) data[d.getHours()] += i.caffeineMg;
+      });
+      explain = '오늘 시간대별 카페인 섭취량입니다.';
+    } else if (period === 'week') {
+      const days = [];
+      for (let i=6;i>=0;i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate()-i);
+        days.push(d);
+      }
+      labels = days.map(d=>`${d.getMonth()+1}/${d.getDate()}`);
+      data = new Array(7).fill(0);
+      intakes.forEach(i=>{
+        const d = new Date(i.takenAt);
+        days.forEach((day,idx)=>{ if (isSameDay(d,day)) data[idx]+=i.caffeineMg; });
+      });
+      explain = '최근 7일 동안의 일별 총 섭취량입니다.';
+    } else if (period === 'month') {
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const lastDay = new Date(y,m+1,0).getDate();
+      labels = Array.from({length:lastDay},(_,i)=>`${m+1}/${i+1}`);
+      data = new Array(lastDay).fill(0);
+      intakes.forEach(i=>{
+        const d = new Date(i.takenAt);
+        if (d.getFullYear()===y && d.getMonth()===m) data[d.getDate()-1]+=i.caffeineMg;
+      });
+      explain = '이번 달 동안의 날짜별 총 섭취량입니다.';
+    } else {
+      labels = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+      data = new Array(12).fill(0);
+      const y = now.getFullYear();
+      intakes.forEach(i=>{
+        const d = new Date(i.takenAt);
+        if (d.getFullYear()===y) data[d.getMonth()]+=i.caffeineMg;
+      });
+      explain = '올해 월별 총 섭취량입니다.';
+    }
+
+    const total = data.reduce((a,b)=>a+b,0);
+    const avg = data.length ? total/data.length : 0;
+    const { weightData, ageData } = buildPeerDataPair(period, labels);
+
+    const textDiv = document.getElementById('stats-text');
+    let extra='';
+    if (period==='week') {
+      extra = ` / 하루 평균: <b>${(total/7).toFixed(1)} mg</b>`;
+    } else if (period==='month') {
+      const daysInMonth = labels.length || 1;
+      extra = ` / 하루 평균: <b>${(total/daysInMonth).toFixed(1)} mg</b>`;
+    }
+    if (textDiv) {
+      textDiv.innerHTML =
+        `총 섭취량: <b>${total.toFixed(0)} mg</b>, 평균: <b>${avg.toFixed(1)} mg</b>${extra}` +
+        `<br>${explain}` +
+        `<br>연한 녹색 막대는 <b>나의 섭취량</b>, 진한 회색 실선은 <b>유사 체중 평균</b>, 점선 회색 실선은 <b>동일 나이 평균</b>의 예시 값입니다.`;
+    }
+
+    const canvas = document.getElementById('stats-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!statsChart) {
+      statsChart = new Chart(ctx,{
+        type:'bar',
+        data:{
+          labels,
+          datasets:[
+            {
+              type:'line',
+              label:'유사 체중 평균 (예시)',
+              data: weightData,
+              tension:0.3,
+              borderColor:'rgba(75,85,99,0.95)',
+              backgroundColor:'rgba(75,85,99,0.04)',
+              borderWidth:2,
+              pointRadius:0,
+              order:0
+            },
+            {
+              type:'line',
+              label:'동일 나이 평균 (예시)',
+              data: ageData,
+              tension:0.3,
+              borderColor:'rgba(156,163,175,0.95)',
+              backgroundColor:'rgba(156,163,175,0.03)',
+              borderWidth:2,
+              borderDash:[6,4],
+              pointRadius:0,
+              order:1
+            },
+            {
+              type:'bar',
+              label:'내 섭취량 (mg)',
+              data,
+              backgroundColor:'rgba(34,197,94,0.45)',
+              borderColor:'rgba(22,163,74,0.95)',
+              borderWidth:1,
+              order:2
+            }
+          ]
+        },
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          scales:{ y:{ beginAtZero:true } }
+        }
+      });
+    } else {
+      statsChart.data.labels = labels;
+      statsChart.data.datasets[0].data = weightData;
+      statsChart.data.datasets[1].data = ageData;
+      statsChart.data.datasets[2].data = data;
+      statsChart.update();
+    }
+
+    renderMonthCalendar(now, data);
+  }
+
+  function renderMonthCalendar(now, dataForMonth) {
+    const cal = document.getElementById('month-calendar');
+    if (!cal) return;
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const lastDay = new Date(y,m+1,0).getDate();
+    const firstWeekday = new Date(y,m,1).getDay();
+    const weekdays = ['일','월','화','수','목','금','토'];
+
+    let data = dataForMonth;
+    if (data.length !== lastDay) {
+      data = new Array(lastDay).fill(0);
+      intakes.forEach(i=>{
+        const d = new Date(i.takenAt);
+        if (d.getFullYear()===y && d.getMonth()===m) data[d.getDate()-1]+=i.caffeineMg;
+      });
+    }
+    const maxVal = data.length ? Math.max(...data) : 0;
+
+    let html = '<div class="calendar-grid">';
+    weekdays.forEach(w=>{
+      html += `<div class="calendar-day-header">${w}</div>`;
+    });
+    for (let i=0;i<firstWeekday;i++) html += '<div class="calendar-day"></div>';
+
+    for (let day=1; day<=lastDay; day++) {
+      const idx = day-1;
+      const val = data[idx] || 0;
+      let bg = '#e5f7ef';
+      if (maxVal>0 && val>0) {
+        const ratio = val/maxVal;
+        const light = 90 - Math.round(35*ratio);
+        bg = `hsl(140,60%,${light}%)`;
+      }
+      const has = val>0;
+      html += `<div class="calendar-day${has?' has-intake':''}" style="background:${bg};">${day}</div>`;
+    }
+    html += '</div><div class="calendar-legend">숫자와 색이 진할수록 해당 날짜의 카페인 섭취량이 많습니다.</div>';
+    cal.innerHTML = html;
+  }
+
+  let caffeineChart = null;
+
+  function caffeineLevelAt(time) {
+    let total = 0;
+    intakes.forEach(i=>{
+      const takenAt = new Date(i.takenAt);
+      const diffHours = (time - takenAt)/(1000*60*60);
+      if (diffHours >= 0) {
+        total += i.caffeineMg * Math.pow(0.5, diffHours / HALF_LIFE_HOURS);
+      }
+    });
+    return total;
+  }
+
+  function updateCaffeineGraph() {
+    const canvas = document.getElementById('caffeine-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0,0,0);
+
+    const rangeSel = document.getElementById('caffeine-range');
+    const range = rangeSel ? rangeSel.value : 'full';
+    let startHour = 0;
+    let endHour = 24;
+    if (range === 'school') { startHour = 6; endHour = 18; }
+    else if (range === 'evening') { startHour = 18; endHour = 24; }
+    else if (range === 'morning') { startHour = 6; endHour = 12; }
+
+    const labels = [];
+    const data = [];
+    for (let h=startHour; h<endHour; h++) {
+      const t = new Date(start);
+      t.setHours(h);
+      labels.push(`${h}시`);
+      data.push(caffeineLevelAt(t));
+    }
+
+    let maxDay = 0;
+    for (let h=0; h<24; h++) {
+      const t = new Date(start);
+      t.setHours(h);
+      maxDay = Math.max(maxDay, caffeineLevelAt(t));
+    }
+    if (maxDay < 1) maxDay = 1;
+
+    if (!caffeineChart) {
+      caffeineChart = new Chart(ctx,{
+        type:'line',
+        data:{ labels, datasets:[{ label:'추정 혈중 카페인 (상대값)', data, tension:0.3, fill:false }] },
+        options:{ responsive:true, maintainAspectRatio:false, scales:{ y:{ beginAtZero:true } } }
+      });
+    } else {
+      caffeineChart.data.labels = labels;
+      caffeineChart.data.datasets[0].data = data;
+      caffeineChart.update();
+    }
+
+    const sleepInput = document.getElementById('sleep-time');
+    let sleepTime = new Date(start);
+    if (sleepInput && sleepInput.value) {
+      const [hh,mm] = sleepInput.value.split(':').map(Number);
+      sleepTime.setHours(hh, mm || 0, 0, 0);
+    } else {
+      sleepTime.setHours(23,0,0,0);
+    }
+    const levelAtSleep = caffeineLevelAt(sleepTime);
+    const ratio = (levelAtSleep / maxDay) * 100;
+
+    const threshold = maxDay * 0.25;
+    let recommendedTime = null;
+    for (let mins = 0; mins <= 24*60; mins += 30) {
+      const t = new Date(start.getTime() + mins*60000);
+      const lvl = caffeineLevelAt(t);
+      if (lvl <= threshold) {
+        recommendedTime = t;
+        break;
+      }
+    }
+
+    const sleepInfo = document.getElementById('sleep-info');
+    if (!sleepInfo) return;
+
+    let msg = `선택한 취침 시각(${sleepTime.getHours()}시 기준)의 추정 잔여 카페인: <b>${levelAtSleep.toFixed(1)}</b> (오늘 최대치 대비 약 ${ratio.toFixed(0)}%)`;
+    if (ratio > 60) {
+      msg += ' — 이때 자면 <b>카페인 농도가 상당히 높은 상태</b>에서 자게 될 수 있어요.';
+    } else if (ratio > 30) {
+      msg += ' — 다소 높은 편이라, 잠이 얕아지거나 잠드는 데 시간이 걸릴 수 있습니다.';
+    } else {
+      msg += ' — 수면에 큰 영향을 줄 가능성은 상대적으로 낮은 편입니다. (개인차 존재)';
+    }
+
+    if (recommendedTime) {
+      msg += `<br>카페인 농도가 상대적으로 안정되는 시점(최대치의 약 25% 이하로 떨어지는 시간)은 <b>${recommendedTime.getHours()}시 ${String(recommendedTime.getMinutes()).padStart(2,'0')}분</b> 전후입니다.`;
+      msg += ' 그 부근에 잠자리에 드는 것이 더 편안한 수면에 도움이 될 수 있어요.';
+    } else {
+      msg += '<br>오늘 섭취량이 많아, 하루 동안 카페인 농도가 충분히 떨어지지 않을 수 있습니다.';
+    }
+
+    sleepInfo.innerHTML = msg;
+  }
+
+  function renderEffectIcons() {
+    const container = document.getElementById('effect-icons');
+    if (!container) return;
+    container.innerHTML = EFFECT_DEFS.map(e =>
+      `<button type="button" class="effect-chip" data-id="${e.id}" data-label="${e.label}">
+        <span>${e.icon}</span><span>${e.label}</span>
+      </button>`
+    ).join('');
+  }
+
+  function renderSideEffectList() {
+    const container = document.getElementById('side-effect-list');
+    if (!container) return;
+    if (!sideEffects.length) {
+      container.textContent = '아직 기록이 없습니다.';
+      return;
+    }
+    const items = sideEffects.slice().sort((a,b)=>new Date(b.occurredAt)-new Date(a.occurredAt));
+    container.innerHTML = items.map(s=>{
+      const d = new Date(s.occurredAt);
+      return `<div class="effect-list-item">
+        <span>${formatDateTimeView(d)}</span>
+        <span>${s.effectLabel}${s.notes ? ' - ' + s.notes : ''}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderPeerStories() {
+    const container = document.getElementById('peer-stories');
+    if (!container) return;
+    container.innerHTML = PEER_STORIES.map(s =>
+      `<div style="margin-bottom:6px;">${s.icon} <b>${s.label}</b><br>${s.text}</div>`
+    ).join('');
+  }
+
+  // === 화면 전환 & 세부 모드 ===
+  function setExtraMode(mode) {
+    extraDetailMode = mode; // null or 'stats'|'blood'|'effects'|'banner'
+    const ids = {
+      stats: 'extra-section-stats',
+      blood: 'extra-section-blood',
+      effects: 'extra-section-effects',
+      banner: 'extra-section-banner'
+    };
+    const allSections = Object.values(ids).map(id=>document.getElementById(id));
+    const backBtn = document.getElementById('extra-back-btn');
+
+    if (!mode) {
+      allSections.forEach(sec => { if (sec) sec.style.display = 'block'; });
+      if (backBtn) backBtn.style.display = 'none';
+    } else {
+      allSections.forEach(sec => { if (sec) sec.style.display = 'none'; });
+      const target = document.getElementById(ids[mode]);
+      if (target) target.style.display = 'block';
+      if (backBtn) backBtn.style.display = 'inline-block';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showHome() {
+    document.getElementById('view-home').style.display = 'block';
+    document.getElementById('view-intake').style.display = 'none';
+    document.getElementById('view-extra').style.display = 'none';
+    setExtraMode(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goHome() {
+    showHome();
+  }
+
+  function showExtraCombined() {
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-intake').style.display = 'none';
+    document.getElementById('view-extra').style.display = 'block';
+    setExtraMode(null);
+  }
+
+  function openStatsDetail() {
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-intake').style.display = 'none';
+    document.getElementById('view-extra').style.display = 'block';
+    setExtraMode('stats');
+  }
+
+  function openBloodDetail() {
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-intake').style.display = 'none';
+    document.getElementById('view-extra').style.display = 'block';
+    setExtraMode('blood');
+  }
+
+  function openEffectsDetail() {
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-intake').style.display = 'none';
+    document.getElementById('view-extra').style.display = 'block';
+    setExtraMode('effects');
+  }
+
+  function openBannerDetail() {
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-intake').style.display = 'none';
+    document.getElementById('view-extra').style.display = 'block';
+    setExtraMode('banner');
+  }
+
+  function openIntake() {
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-intake').style.display = 'block';
+    document.getElementById('view-extra').style.display = 'none';
+    setExtraMode(null);
+    const form = document.getElementById('intake-form');
+    if (form) {
+      setTimeout(() => {
+        window.scrollTo({
+          top: form.getBoundingClientRect().top + window.scrollY - 60,
+          behavior: 'smooth'
+        });
+      }, 50);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      goHome();
+    }
+  });
+
+  // === 드래그/휠 제스처: 홈 ↔ 추가 기능 ===
+  let dragStartY = null;
+  let dragStartView = null;
+  const DRAG_THRESHOLD = 120;
+
+  function currentView() {
+    const home = document.getElementById('view-home');
+    const intake = document.getElementById('view-intake');
+    const extra = document.getElementById('view-extra');
+    if (intake && intake.style.display === 'block') return 'intake';
+    if (extra && extra.style.display === 'block') return 'extra';
+    if (home && home.style.display === 'block') return 'home';
+    return 'home';
+  }
+
+  function handleTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    dragStartY = e.touches[0].clientY;
+    dragStartView = currentView();
+  }
+  function handleTouchMove(e) {
+    if (dragStartY === null) return;
+    const y = e.touches[0].clientY;
+    const dy = y - dragStartY;
+
+    if (dragStartView === 'home' && dy < -DRAG_THRESHOLD) {
+      showExtraCombined();
+      dragStartY = null;
+      dragStartView = null;
+    }
+    if (dragStartView === 'extra' && dy > DRAG_THRESHOLD) {
+      if (window.scrollY <= 10) {
+        showHome();
+        dragStartY = null;
+        dragStartView = null;
+      }
+    }
+  }
+  function handleTouchEnd() {
+    dragStartY = null;
+    dragStartView = null;
+  }
+
+  document.addEventListener('touchstart', handleTouchStart, { passive: true });
+  document.addEventListener('touchmove', handleTouchMove, { passive: true });
+  document.addEventListener('touchend', handleTouchEnd, { passive: true });
+  document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+
+  let mouseDown = false;
+  let mouseStartY = null;
+  let mouseStartView = null;
+
+  function handleMouseDown(e) {
+    mouseDown = true;
+    mouseStartY = e.clientY;
+    mouseStartView = currentView();
+  }
+  function handleMouseMove(e) {
+    if (!mouseDown || mouseStartY === null) return;
+    const dy = e.clientY - mouseStartY;
+
+    if (mouseStartView === 'home' && dy < -DRAG_THRESHOLD) {
+      showExtraCombined();
+      mouseDown = false;
+      mouseStartY = null;
+      mouseStartView = null;
+    }
+    if (mouseStartView === 'extra' && dy > DRAG_THRESHOLD) {
+      if (window.scrollY <= 10) {
+        showHome();
+        mouseDown = false;
+        mouseStartY = null;
+        mouseStartView = null;
+      }
+    }
+  }
+  function handleMouseUp() {
+    mouseDown = false;
+    mouseStartY = null;
+    mouseStartView = null;
+  }
+
+  document.addEventListener('mousedown', handleMouseDown);
+  document.addEventListener('mousemove', handleMouseMove);
+  document.addEventListener('mouseup', handleMouseUp);
+
+  function handleWheel(e) {
+    const view = currentView();
+    const dy = e.deltaY;
+    if (view === 'intake') return;
+
+    if (view === 'home' && dy > 0) {
+      const nearBottom =
+        window.scrollY + window.innerHeight >= document.body.scrollHeight - 40;
+      if (nearBottom) {
+        showExtraCombined();
+      }
+      return;
+    }
+
+    if (view === 'extra' && dy < 0) {
+      if (window.scrollY <= 10) {
+        showHome();
+      }
+      return;
+    }
+  }
+
+  document.addEventListener('wheel', handleWheel, { passive: true });
+
+  function renderMonthCalendarInit() {
+    const now = new Date();
+    renderMonthCalendar(now, []);
+  }
+
+  function init() {
+    const todayLabel = document.getElementById('today-date-label');
+    const now = new Date();
+    if (todayLabel) {
+      todayLabel.textContent = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    }
+
+    loadData();
+
+    const intakeTime = document.getElementById('intake-time');
+    if (intakeTime) intakeTime.value = formatDateTimeLocal(new Date());
+    const seTime = document.getElementById('side-effect-time');
+    if (seTime) seTime.value = formatDateTimeLocal(new Date());
+
+    const sleepInput = document.getElementById('sleep-time');
+    if (sleepInput) sleepInput.value = '23:00';
+
+    renderEffectIcons();
+    renderPeerStories();
+    updateTodaySummary();
+    renderMonthCalendarInit();
+    updateStats();
+    updateCaffeineGraph();
+    renderSideEffectList();
+    updateEditSelect();
+
+    // 초기에는 샘플로 테이블 채워두기
+    renderPopularProducts(POPULAR_PRODUCTS_SAMPLE);
+
+    showHome();
+  }
+
+  init();
+
+  // 플로팅 버튼/오버레이
+  const fabButton = document.getElementById('fab-menu-button');
+  const fabOverlay = document.getElementById('fab-overlay');
+
+  if (fabButton && fabOverlay) {
+    fabButton.addEventListener('click', () => {
+      fabOverlay.style.display = 'flex';
+    });
+
+    fabOverlay.addEventListener('click', (e) => {
+      if (e.target === fabOverlay) {
+        fabOverlay.style.display = 'none';
+      }
+    });
+
+    document.querySelectorAll('#fab-menu button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fabOverlay.style.display = 'none';
+      });
+    });
+  }
+</script>
+</body>
+</html>
